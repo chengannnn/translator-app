@@ -212,8 +212,8 @@ translator-app/
 ## 联系方式
 
 如有问题或建议，请通过以下方式联系：
-- GitHub Issues: [项目仓库](https://github.com/yourusername/professional-translator/issues)
-- 电子邮件: team@translator.example.com
+- GitHub Issues: [项目仓库](https://github.com/chengannnn/translator-app/issues)
+- 电子邮件: chengan09300@gmail.com
 
 ---
 
