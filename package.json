@@ -1,0 +1,44 @@
+{
+  "name": "professional-translator",
+  "version": "1.0.0",
+  "description": "Professional English-Chinese translation software with text polishing and error correction",
+  "main": "api/translate/index.js",
+  "scripts": {
+    "dev": "echo 'Starting local server...'",
+    "start": "node api/translate/index.js",
+    "deploy": "vercel --prod",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "eslint api/ frontend/js/",
+    "format": "prettier --write api/ frontend/"
+  },
+  "keywords": [
+    "translation",
+    "chinese",
+    "english",
+    "ai",
+    "polishing",
+    "correction"
+  ],
+  "author": "Professional Translator Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.0.0",
+    "md5": "^2.3.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "vercel": "^28.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/professional-translator"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/professional-translator/issues"
+  },
+  "homepage": "https://github.com/yourusername/professional-translator#readme"
+}

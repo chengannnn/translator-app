@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专业英汉翻译器 - 文本润色与纠错</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="collapse-btn" id="collapseBtn" aria-label="折叠侧边栏">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-content">
+                <!-- 模型选择 -->
+                <div class="sidebar-section model-selector">
+                    <h3 class="section-title">
+                        <i class="fas fa-robot"></i>
+                        翻译模型
+                    </h3>
+                    <div class="section-content">
+                        <select id="modelSelect" class="model-dropdown">
+                            <option value="basic">基础翻译</option>
+                            <option value="literary" selected>文学润色</option>
+                            <option value="business">正式商务</option>
+                            <option value="academic">学术论文</option>
+                        </select>
+                        <p class="section-description">选择适合您文本风格的翻译模型</p>
+                    </div>
+                </div>
+
+                <!-- 翻译方向 -->
+                <div class="sidebar-section translation-direction">
+                    <h3 class="section-title">
+                        <i class="fas fa-exchange-alt"></i>
+                        翻译方向
+                    </h3>
+                    <div class="section-content">
+                        <div class="direction-buttons">
+                            <button class="direction-btn active" data-direction="en2zh" id="tabEn2Zh">
+                                英译汉
+                            </button>
+                            <button class="direction-btn" data-direction="zh2en" id="tabZh2En">
+                                汉译英
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API设置 -->
+
+                <!-- 翻译历史 -->
+                <div class="sidebar-section translation-history collapsible collapsed">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-history"></i>
+                            翻译历史
+                        </h3>
+                        <div class="section-actions">
+                            <button class="collapse-toggle-btn btn-icon" aria-label="展开/折叠历史记录">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <button id="clearHistoryBtn" class="btn-icon" aria-label="清空历史记录">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="collapsible-content">
+                        <div class="history-list" id="historyList">
+                            <!-- 历史记录将通过JS动态加载 -->
+                            <div class="history-empty">
+                                <i class="fas fa-clock"></i>
+                                <p>暂无翻译历史</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="app-version">v1.0.0</div>
+                <div class="app-info">专业英汉翻译器</div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="content-header">
+                <h1 class="app-title">
+                    <i class="fas fa-language"></i>
+                    翻译助手
+                </h1>
+                <div class="language-info" id="languageInfo">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>翻译方向: 英文 → 中文</span>
+                </div>
+            </div>
+
+            <div class="translation-area">
+                <div class="source-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-keyboard"></i>
+                            原文
+                        </h3>
+                        <div class="text-stats">
+                            <span class="char-count" id="sourceCharCount">0</span>
+                            <span>字符</span>
+                        </div>
+                    </div>
+                    <textarea id="sourceText" class="source-textarea"
+                              placeholder="输入需要翻译的文本..."
+                              rows="12"
+                              aria-label="原文输入框"></textarea>
+                </div>
+
+                <div class="translation-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-file-alt"></i>
+                            译文
+                        </h3>
+                        <div class="translation-actions">
+                            <!-- 复制按钮已移至操作栏 -->
+                        </div>
+                    </div>
+                    <div class="translation-output" id="translationOutput"
+                         aria-label="译文展示区"
+                         contenteditable="false">
+                        <div class="output-placeholder">
+                            <i class="fas fa-language"></i>
+                            <p>翻译结果将显示在这里</p>
+                            <p class="placeholder-hint">支持文本润色、语法纠错和风格优化</p>
+                        </div>
+                    </div>
+                    <div class="output-footer">
+                        <div class="translation-progress" id="translationProgress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <span class="progress-text" id="progressText">准备翻译</span>
+                        </div>
+                        <div class="output-stats">
+                            <span class="char-count" id="outputCharCount">0</span>
+                            <span>字符</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <button id="translateBtn" class="btn-action btn-primary">
+                    <i class="fas fa-language"></i>
+                    <span>翻译</span>
+                </button>
+                <button id="clearBtn" class="btn-action btn-secondary">
+                    <i class="fas fa-trash-alt"></i>
+                    <span>清空</span>
+                </button>
+                <button id="copyBtn" class="btn-action btn-secondary">
+                    <i class="fas fa-copy"></i>
+                    <span>复制</span>
+                </button>
+                <div class="action-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="autoTranslateCheckbox" checked>
+                        <span>实时翻译</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="autoCopyCheckbox">
+                        <span>自动复制</span>
+                    </label>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript文件 -->
+    <script src="js/app.js"></script>
+    <script src="js/translation.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/settings.js"></script>
+
+    <!-- 开发提示 -->
+    <div id="devWarning" class="dev-warning">
+        注意：此版本为开发预览版，部分功能可能仍在开发中。
+    </div>
+
+    <!-- API密钥缺失警告 -->
+    <div id="apiKeyWarning" class="api-key-warning" style="display: none;">
+        <div class="warning-content">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div class="warning-text">
+                <strong>API密钥缺失</strong>
+                <p>请配置以下API密钥以使用完整功能：</p>
+                <ul id="missingApiKeysList"></ul>
+                <p class="warning-hint">您可以在侧边栏的API设置中配置密钥，或在环境变量中设置。</p>
+            </div>
+            <button id="dismissApiKeyWarning" class="close-warning-btn" aria-label="关闭警告">×</button>
+        </div>
+    </div>
+
+    <script>
+        // 开发环境提示 - 根据API客户端的模拟模式决定是否显示
+        function checkAndShowDevWarning() {
+            const devWarning = document.getElementById('devWarning');
+            if (!devWarning) return;
+
+            // 检查是否强制启用生产模式
+            const forceProduction = localStorage.getItem('translator_production_mode') === 'true';
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlProduction = urlParams.get('production') === 'true';
+
+            // 如果强制生产模式，不显示警告
+            if (forceProduction || urlProduction) {
+                devWarning.style.display = 'none';
+                return;
+            }
+
+            // 检查API客户端是否可用及其模拟模式
+            const useMockMode = window.apiClient &&
+                              window.apiClient.config &&
+                              window.apiClient.config.mockMode === true;
+
+            // 显示警告的条件：API客户端处于模拟模式
+            const shouldShowWarning = useMockMode;
+
+            // 如果用户之前关闭了警告，则不显示
+            const warningDismissed = localStorage.getItem('devWarningDismissed') === 'true';
+
+            if (shouldShowWarning && !warningDismissed) {
+                devWarning.style.display = 'block';
+            } else {
+                devWarning.style.display = 'none';
+            }
+
+            // 添加关闭按钮
+            if (!devWarning.querySelector('.close-warning-btn')) {
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'close-warning-btn';
+                closeBtn.innerHTML = '×';
+                closeBtn.setAttribute('aria-label', '关闭警告');
+                closeBtn.onclick = function() {
+                    devWarning.style.display = 'none';
+                    localStorage.setItem('devWarningDismissed', 'true');
+                };
+                devWarning.appendChild(closeBtn);
+            }
+        }
+
+        // 显示API密钥缺失警告
+        function showApiKeyWarning(missingKeys) {
+            const warning = document.getElementById('apiKeyWarning');
+            if (!warning) return;
+
+            const list = document.getElementById('missingApiKeysList');
+            if (!list) return;
+
+            // 清空列表
+            list.innerHTML = '';
+
+            // 添加缺失的API密钥项
+            missingKeys.forEach(key => {
+                const li = document.createElement('li');
+                li.textContent = key;
+                list.appendChild(li);
+            });
+
+            // 显示警告
+            warning.style.display = 'block';
+
+            // 添加关闭按钮事件
+            const dismissBtn = document.getElementById('dismissApiKeyWarning');
+            if (dismissBtn) {
+                dismissBtn.onclick = function() {
+                    warning.style.display = 'none';
+                    // 可以设置一个cookie或localStorage来隐藏一段时间
+                    localStorage.setItem('apiKeyWarningDismissed', Date.now().toString());
+                };
+            }
+        }
+
+        // 检查错误消息是否包含API密钥缺失信息
+        function checkApiKeyError(errorMessage) {
+            const apiKeyErrors = [
+                'API密钥未配置',
+                'API密钥无效',
+                'API密钥已过期',
+                'BAIDU_APP_ID',
+                'BAIDU_API_KEY',
+                'DEEP_SEEK_API_KEY',
+                '未配置',
+                '缺少API密钥'
+            ];
+
+            const missingKeys = [];
+
+            // 检查特定服务错误
+            if (errorMessage.includes('百度翻译API密钥未配置') || errorMessage.includes('BAIDU_APP_ID')) {
+                missingKeys.push('百度翻译 (BAIDU_APP_ID, BAIDU_API_KEY)');
+            }
+            if (errorMessage.includes('DeepSeek API密钥未配置') || errorMessage.includes('DEEP_SEEK_API_KEY')) {
+                missingKeys.push('DeepSeek (DEEP_SEEK_API_KEY)');
+            }
+
+            // 如果检测到缺失的API密钥，显示警告
+            if (missingKeys.length > 0) {
+                showApiKeyWarning(missingKeys);
+                return true;
+            }
+
+            return false;
+        }
+
+        // 页面加载后检查
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', checkAndShowDevWarning);
+        } else {
+            // DOM已经加载完成
+            checkAndShowDevWarning();
+        }
+
+        // 稍后再次检查（API客户端可能初始化较晚）
+        setTimeout(checkAndShowDevWarning, 1000);
+    </script>
+</body>
+</html>
