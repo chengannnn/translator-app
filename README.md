@@ -13,6 +13,7 @@
 
 ## 快速开始
 
+-[翻译网页链接](https://translator-app-jet.vercel.app)
 ### 1. 本地开发
 
 ```bash
